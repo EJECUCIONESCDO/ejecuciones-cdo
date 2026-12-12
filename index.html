@@ -1,0 +1,140 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="Aplicación de control semanal de ejecuciones comerciales CDO.">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192.png">
+
+  <title>APP EJECUCIONES CDO</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #10243a;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #loading {
+      color: white;
+      text-align: center;
+      padding: 22px 16px;
+      font-size: 14px;
+    }
+
+    #frame {
+      border: 0;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      background: #f3f6f8;
+    }
+
+    #install {
+      display: none;
+      margin: 0 16px 12px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #16845b;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    #hint {
+      color: #c5d2de;
+      text-align: center;
+      font-size: 11px;
+      padding: 0 12px 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="app">
+
+    <div id="loading">
+      Abriendo APP EJECUCIONES CDO…
+    </div>
+
+    <iframe
+      id="frame"
+      title="APP EJECUCIONES CDO"
+      src="https://script.google.com/macros/s/AKfycbxs5Qe-X1oE6zDuXH_biGOrqWfl0O5zNKH1ze0Aakb-UsMdFyLpu0W3TpCvWYwkqTAl/exec"
+      allow="camera; clipboard-read; clipboard-write"
+      referrerpolicy="strict-origin-when-cross-origin">
+    </iframe>
+
+    <button id="install">
+      INSTALAR APLICACIÓN
+    </button>
+
+    <div id="hint">
+      Control comercial CDO
+    </div>
+
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./service-worker.js')
+          .catch(error => console.log(error));
+      });
+    }
+
+    const frame = document.getElementById('frame');
+
+    frame.addEventListener('load', () => {
+      document.getElementById('loading').style.display = 'none';
+    });
+
+    let installPrompt;
+
+    const installButton = document.getElementById('install');
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.style.display = 'block';
+    });
+
+    installButton.addEventListener('click', async () => {
+      if (!installPrompt) return;
+
+      installPrompt.prompt();
+
+      await installPrompt.userChoice;
+
+      installPrompt = null;
+      installButton.style.display = 'none';
+    });
+  </script>
+
+</body>
+</html>
